@@ -1,1 +1,10 @@
 node_modules
+
+# Local env files (may contain machine-specific or sensitive values)
+.env
+.env.local
+.env.*.local
+
+# Build / tooling caches
+.vite
+*.tsbuildinfo

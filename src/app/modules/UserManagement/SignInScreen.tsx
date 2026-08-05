@@ -6,7 +6,7 @@ import { Input } from "../../components/ui/input";
 import { Label } from "../../components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../../components/ui/card";
 import { Lock, Mail, Utensils, ChefHat, Wine, Hotel } from "lucide-react";
-import hotelLogo from '../../../assets/MPH_AI_logo.png'
+import hotelLogo from '../../../assets/MPH_AI_Logo.png'
 import hotelWhiteLogo from '../../../assets/MPH_Logo_White.png'
 export function SignInScreen() {
   const [username, setUsername] = useState("");

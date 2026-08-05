@@ -18,14 +18,19 @@ export default defineConfig(function (_a) {
             brotliSize: true,
         }));
     }
+    var isDev = mode === 'development';
     return {
         plugins: plugins,
+        esbuild: {
+            drop: isDev ? [] : ['console', 'debugger'],
+        },
         resolve: {
             alias: {
                 '@': path.resolve(__dirname, './src'),
             },
         },
         build: {
+            sourcemap: false,
             rollupOptions: {
                 output: {
                     manualChunks: {

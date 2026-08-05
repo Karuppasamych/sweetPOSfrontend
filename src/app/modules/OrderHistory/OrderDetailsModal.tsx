@@ -1,5 +1,6 @@
 import { X, CreditCard, Calendar, User, UtensilsCrossed, Clock, Hash, Printer } from 'lucide-react';
 import { Order } from './OrderHistoryTable';
+import { escapeHtml } from '../../utils/html';
 
 interface OrderDetailsModalProps {
   order: Order | null;
@@ -25,7 +26,7 @@ export function OrderDetailsModal({ order, onClose }: OrderDetailsModalProps) {
     const html = `
       <html>
       <head>
-        <title>Bill - ${order.billId}</title>
+        <title>Bill - ${escapeHtml(order.billId)}</title>
         <style>
           * { margin: 0; padding: 0; box-sizing: border-box; }
           body { font-family: 'Segoe UI', Arial, sans-serif; padding: 20px; color: #1a1a1a; max-width: 400px; margin: 0 auto; }
@@ -50,15 +51,15 @@ export function OrderDetailsModal({ order, onClose }: OrderDetailsModalProps) {
         <div class="header">
           <h1>sweetPOS</h1>
           <p>Tax Invoice / Bill of Supply</p>
-          <p style="margin-top:6px; font-weight:700; font-size:13px;">${order.billId}</p>
+          <p style="margin-top:6px; font-weight:700; font-size:13px;">${escapeHtml(order.billId)}</p>
         </div>
         <div class="info">
-          <div><span>Date:</span><span>${dateStr}</span></div>
-          <div><span>Time:</span><span>${timeStr}</span></div>
-          <div><span>Order:</span><span>${order.orderId}</span></div>
-          <div><span>Type:</span><span>${order.orderType === 'dine-in' ? 'Dine-In' + (order.tableNumber ? ' (Table ' + order.tableNumber + ')' : '') : 'Takeaway'}</span></div>
-          <div><span>Payment:</span><span>${order.paymentMode}</span></div>
-          <div><span>Status:</span><span>${order.orderStatus}</span></div>
+          <div><span>Date:</span><span>${escapeHtml(dateStr)}</span></div>
+          <div><span>Time:</span><span>${escapeHtml(timeStr)}</span></div>
+          <div><span>Order:</span><span>${escapeHtml(order.orderId)}</span></div>
+          <div><span>Type:</span><span>${order.orderType === 'dine-in' ? 'Dine-In' + (order.tableNumber ? ' (Table ' + escapeHtml(order.tableNumber) + ')' : '') : 'Takeaway'}</span></div>
+          <div><span>Payment:</span><span>${escapeHtml(order.paymentMode)}</span></div>
+          <div><span>Status:</span><span>${escapeHtml(order.orderStatus)}</span></div>
         </div>
         <table>
           <thead><tr><th>#</th><th>Item</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead>
@@ -66,8 +67,8 @@ export function OrderDetailsModal({ order, onClose }: OrderDetailsModalProps) {
             ${order.items.map((item, idx) => `
               <tr>
                 <td>${idx + 1}</td>
-                <td>${item.name}</td>
-                <td>${item.quantity}</td>
+                <td>${escapeHtml(item.name)}</td>
+                <td>${escapeHtml(item.quantity)}</td>
                 <td>\u20b9${item.price.toFixed(2)}</td>
                 <td>\u20b9${(item.quantity * item.price).toFixed(2)}</td>
               </tr>
