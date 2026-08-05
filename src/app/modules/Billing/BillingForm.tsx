@@ -7,6 +7,9 @@ import { apiClient } from '../utils/apiClient';
 import { draftApi } from '../utils/draftApi';
 import { toast } from 'sonner';
 import { useAuth } from '../../contexts/AuthContext';
+import { formatCurrency } from '../../utils/currency';
+import { formatShortDateTime, toDateInputValue } from '../../utils/date';
+import { openPrintWindow } from '../../utils/print';
 
 interface BillingFormProps {
   onAddItems: (items: { name: string; price: number; quantity: number; code?: string; taxApplicable?: boolean; category?: string }[]) => void;
@@ -105,7 +108,7 @@ export function BillingForm({
 
       // Fetch availability separately
       try {
-        const today = new Date().toISOString().split('T')[0];
+        const today = toDateInputValue();
         const [menusRes, soldRes] = await Promise.all([
           apiClient.get<any>('/confirmed-menus'),
           apiClient.get<Record<string, number>>(`/billing/sold/${today}`),
@@ -540,7 +543,7 @@ export function BillingForm({
             <div className="bg-white border-2 border-orange-300 rounded-lg p-3 shadow-sm">
               <div className="flex justify-between items-center">
                 <span className="text-gray-700 font-medium">Item Total:</span>
-                <span className="text-orange-600 font-bold text-xl">₹{(parseFloat(price || '0') * parseInt(quantity || '1')).toFixed(2)}</span>
+                <span className="text-orange-600 font-bold text-xl">{formatCurrency(parseFloat(price || '0') * parseInt(quantity || '1'))}</span>
               </div>
             </div>
           )}
@@ -629,7 +632,7 @@ export function BillingForm({
                       {/* Price */}
                       <div className="flex-1">
                         <p className="text-xs text-gray-600 mb-1">Price</p>
-                        <p className="text-gray-900 font-bold text-lg">₹{product.price.toFixed(2)}</p>
+                        <p className="text-gray-900 font-bold text-lg">{formatCurrency(product.price)}</p>
                       </div>
                     </div>
                   </div>
@@ -834,7 +837,7 @@ export function BillingForm({
                       </div>
                       <div className="text-right">
                         <div className="text-xs text-gray-500 mb-1">{draft.orders.length} items</div>
-                        <div className="text-orange-600 font-bold text-lg">₹{draftTotal.toFixed(2)}</div>
+                        <div className="text-orange-600 font-bold text-lg">{formatCurrency(draftTotal)}</div>
                       </div>
                     </div>
 
@@ -843,7 +846,7 @@ export function BillingForm({
                         {draft.orders.map((item, index) => (
                           <div key={index} className="flex justify-between text-sm text-gray-700">
                             <span>{item.name} <span className="text-orange-600 font-semibold">×{item.quantity}</span></span>
-                            <span className="font-medium">₹{(item.price * item.quantity).toFixed(2)}</span>
+                            <span className="font-medium">{formatCurrency(item.price * item.quantity)}</span>
                           </div>
                         ))}
                       </div>
@@ -889,7 +892,7 @@ export function BillingForm({
             <div id="kot-print-area" className="p-6">
               <div className="text-center border-b-2 border-dashed border-gray-300 pb-4 mb-4">
                 <h3 className="text-xl font-bold text-gray-900">KOT</h3>
-                <p className="text-xs text-gray-500 mt-1">{new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</p>
+                <p className="text-xs text-gray-500 mt-1">{formatShortDateTime()}</p>
               </div>
 
               <div className="flex justify-between text-sm mb-4">
@@ -938,26 +941,30 @@ export function BillingForm({
               </button>
               <button
                 onClick={() => {
-                  const printContent = document.getElementById('kot-print-area');
-                  if (printContent) {
-                    const win = window.open('', '_blank', 'width=350,height=500');
-                    if (win) {
-                      win.document.write(`<html><head><title>KOT</title><style>body{font-family:monospace;padding:10px;font-size:12px}h3{text-align:center;margin:0}p{margin:4px 0}.item{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dotted #ccc}.header{text-align:center;border-bottom:2px dashed #000;padding-bottom:8px;margin-bottom:8px}.footer{border-top:2px dashed #000;padding-top:8px;margin-top:8px;text-align:center}</style></head><body>`);
-                      win.document.write('<div class="header"><h3>KITCHEN ORDER TICKET</h3>');
-                      win.document.write(`<p>${new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</p>`);
-                      if (orderType === 'dine-in' && tableNumber) win.document.write(`<p><strong>Table: ${tableNumber}</strong></p>`);
-                      if (orderType === 'parcel') win.document.write('<p><strong>PARCEL</strong></p>');
-                      if (numberOfPersons) win.document.write(`<p>Persons: ${numberOfPersons}</p>`);
-                      win.document.write('</div>');
-                      kotItems.forEach((item, idx) => {
-                        win.document.write(`<div class="item"><span>${idx + 1}. ${item.name}</span><strong>x${item.quantity}</strong></div>`);
-                      });
-                      win.document.write(`<div class="footer"><p>Total Items: ${kotItems.reduce((sum, i) => sum + i.quantity, 0)}</p></div>`);
-                      win.document.write('</body></html>');
-                      win.document.close();
-                      win.print();
-                    }
-                  }
+                  openPrintWindow({
+                    title: 'KOT',
+                    width: 350,
+                    height: 500,
+                    styles: `
+                      body { font-family: monospace; padding: 10px; font-size: 12px; }
+                      h3 { text-align: center; margin: 0; }
+                      p { margin: 4px 0; }
+                      .item { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px dotted #ccc; }
+                      .header { text-align: center; border-bottom: 2px dashed #000; padding-bottom: 8px; margin-bottom: 8px; }
+                      .footer { border-top: 2px dashed #000; padding-top: 8px; margin-top: 8px; text-align: center; }
+                    `,
+                    body: `
+                      <div class="header">
+                        <h3>KITCHEN ORDER TICKET</h3>
+                        <p>${formatShortDateTime()}</p>
+                        ${orderType === 'dine-in' && tableNumber ? `<p><strong>Table: ${tableNumber}</strong></p>` : ''}
+                        ${orderType === 'parcel' ? '<p><strong>PARCEL</strong></p>' : ''}
+                        ${numberOfPersons ? `<p>Persons: ${numberOfPersons}</p>` : ''}
+                      </div>
+                      ${kotItems.map((item, idx) => `<div class="item"><span>${idx + 1}. ${item.name}</span><strong>x${item.quantity}</strong></div>`).join('')}
+                      <div class="footer"><p>Total Items: ${kotItems.reduce((sum, i) => sum + i.quantity, 0)}</p></div>
+                    `,
+                  });
                 }}
                 className="flex-1 px-4 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl shadow-lg transition-all font-bold flex items-center justify-center gap-2"
               >

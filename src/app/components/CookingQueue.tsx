@@ -3,6 +3,8 @@ import { Dish } from '../modules/RecipeCalculatory/mockData';
 import { ClipboardList, ChefHat, Calendar, Printer, Edit3, Coffee, Sun, Sunset, Moon, Sparkles, Trash2, ChevronDown } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 import { apiClient } from '../modules/utils/apiClient';
+import { formatDateTime, toDateInputValue } from '../utils/date';
+import { openPrintWindow, PRINT_REPORT_STYLES } from '../utils/print';
 
 export interface ConfirmedMenu {
   id: string;
@@ -28,7 +30,7 @@ const MEAL_COLUMNS = [
 
 export const CookingQueue: React.FC<CookingQueueProps> = ({ confirmedMenus, onEdit, onDeleteMenu }) => {
   const [soldCounts, setSoldCounts] = useState<Record<string, Record<string, number>>>({});
-  const today = new Date().toISOString().split('T')[0];
+  const today = toDateInputValue();
   const [expandedDates, setExpandedDates] = useState<Set<string>>(new Set([today]));
   const [filterStartDate, setFilterStartDate] = useState(today);
   const [filterEndDate, setFilterEndDate] = useState(today);
@@ -139,32 +141,23 @@ export const CookingQueue: React.FC<CookingQueueProps> = ({ confirmedMenus, onEd
     const totalDishes = Object.values(group.mealGroups).reduce((acc, menus) => acc + getMergedDishes(menus).length, 0);
     const totalServings = Object.values(group.mealGroups).reduce((acc, menus) => acc + getMergedDishes(menus).reduce((s, d) => s + d.servings, 0), 0);
 
-    const html = `
-      <html>
-      <head>
-        <title>Production Queue - ${dateStr}</title>
-        <style>
-          * { margin: 0; padding: 0; box-sizing: border-box; }
-          body { font-family: 'Segoe UI', Arial, sans-serif; padding: 30px; color: #1a1a1a; }
-          .header { text-align: center; margin-bottom: 24px; border-bottom: 2px solid #e5e7eb; padding-bottom: 16px; }
-          .header h1 { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
-          .header h2 { font-size: 16px; font-weight: 600; color: #374151; margin-top: 4px; }
-          .header p { font-size: 12px; color: #6b7280; margin-top: 2px; }
-          .meal-section { margin-bottom: 20px; }
-          .meal-section h3 { font-size: 14px; font-weight: 700; color: #1f2937; margin-bottom: 8px; padding: 6px 10px; background: #f3f4f6; border-radius: 6px; }
-          .meal-total { font-weight: 400; color: #6b7280; font-size: 12px; }
-          table { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
-          th { font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; color: #374151; padding: 8px 10px; text-align: left; border-bottom: 2px solid #d1d5db; background: #f9fafb; }
-          td { padding: 7px 10px; border-bottom: 1px solid #e5e7eb; font-size: 12px; }
-          tr:nth-child(even) { background: #f9fafb; }
-          .text-right { text-align: right; }
-          .bold { font-weight: 700; }
-          .text-red { color: #dc2626; }
-          .footer { margin-top: 20px; padding-top: 12px; border-top: 2px solid #e5e7eb; display: flex; justify-content: space-between; font-size: 11px; color: #6b7280; }
-          @media print { body { padding: 15px; } }
-        </style>
-      </head>
-      <body>
+    openPrintWindow({
+      title: `Production Queue - ${dateStr}`,
+      styles: `
+        ${PRINT_REPORT_STYLES}
+        .header h1 { font-size: 20px; }
+        .header h2 { font-size: 16px; font-weight: 600; color: #374151; margin-top: 4px; }
+        .header p { font-size: 12px; margin-top: 2px; }
+        .meal-section { margin-bottom: 20px; }
+        .meal-section h3 { font-size: 14px; font-weight: 700; color: #1f2937; margin-bottom: 8px; padding: 6px 10px; background: #f3f4f6; border-radius: 6px; }
+        .meal-total { font-weight: 400; color: #6b7280; font-size: 12px; }
+        table { margin-bottom: 8px; }
+        th { font-size: 10px; padding: 8px 10px; background: #f9fafb; }
+        td { padding: 7px 10px; font-size: 12px; }
+        .text-red { color: #dc2626; }
+        .footer { font-size: 11px; }
+      `,
+      body: `
         <div class="header">
           <h1>Madurai Pandiyan Hotel</h1>
           <h2>Production Queue</h2>
@@ -173,18 +166,10 @@ export const CookingQueue: React.FC<CookingQueueProps> = ({ confirmedMenus, onEd
         ${mealSections}
         <div class="footer">
           <span>Total: ${totalDishes} dishes, ${totalServings} servings</span>
-          <span>Printed: ${new Date().toLocaleString('en-IN')}</span>
+          <span>Printed: ${formatDateTime()}</span>
         </div>
-        <script>window.onload = function() { window.print(); window.onafterprint = function() { window.close(); }; }<\/script>
-      </body>
-      </html>
-    `;
-
-    const win = window.open('', '_blank', 'width=800,height=600');
-    if (win) {
-      win.document.write(html);
-      win.document.close();
-    }
+      `,
+    });
   };
 
   return (

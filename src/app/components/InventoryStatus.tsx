@@ -4,7 +4,7 @@ import { Dish, Ingredient } from '../modules/RecipeCalculatory/mockData';
 import { ShoppingCart, Check, ArrowRight, FileSpreadsheet, FileText, X, Plus, Trash2, AlertCircle, ChefHat, Search } from 'lucide-react';
 import { purchaseListApi } from '../modules/utils/purchaseListApi';
 import { format } from 'date-fns';
-import * as XLSX from 'xlsx';
+import { exportRowsToExcel } from '../utils/export';
 // import { v4 as uuidv4 } from 'uuid';
 import {
   Dialog,
@@ -189,10 +189,7 @@ export const InventoryStatus: React.FC<InventoryStatusProps> = ({ selectedDishes
       'Required': isNaN(Number(item.required)) ? item.required : Number(item.required)
     }));
 
-    const ws = XLSX.utils.json_to_sheet(data);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "Purchase List");
-    XLSX.writeFile(wb, `purchase-list-${date}.xlsx`);
+    exportRowsToExcel(data, { fileName: `purchase-list-${date}.xlsx`, sheetName: 'Purchase List' });
     setIsDialogOpen(false);
   };
 

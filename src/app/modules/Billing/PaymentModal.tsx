@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { CreditCard, Smartphone, Banknote, X, CheckCircle } from 'lucide-react';
 import { OrderItem, PaymentDetails } from './BillingDashboard';
+import { formatCurrency } from '../../utils/currency';
 
 interface PaymentModalProps {
   orders: OrderItem[];
@@ -65,7 +66,7 @@ export function PaymentModal({ orders, onComplete, onCancel, orderType, billingS
     if (paymentMethod === 'cash') {
       const cash = parseFloat(cashReceived);
       if (!cashReceived || cash < total) {
-        alert(`Cash received must be at least ₹${total.toFixed(2)}`);
+        alert(`Cash received must be at least ${formatCurrency(total)}`);
         return;
       }
     }
@@ -139,7 +140,7 @@ export function PaymentModal({ orders, onComplete, onCancel, orderType, billingS
                     <span className="text-gray-500 text-[10px] ml-2 bg-gray-100 px-1.5 py-0.5 rounded font-semibold border border-gray-200">No Tax</span>
                   )}
                 </div>
-                <span className="text-gray-900 font-bold text-sm">₹{(item.price * item.quantity).toFixed(2)}</span>
+                <span className="text-gray-900 font-bold text-sm">{formatCurrency(item.price * item.quantity)}</span>
               </div>
             ))}
           </div>
@@ -148,27 +149,27 @@ export function PaymentModal({ orders, onComplete, onCancel, orderType, billingS
           <div className="space-y-2 bg-white rounded-lg p-3 shadow-sm border border-orange-100">
             <div className="flex justify-between text-gray-700 text-sm">
               <span className="font-medium">Subtotal</span>
-              <span className="font-bold">{`\u20B9${subtotal.toFixed(2)}`}</span>
+              <span className="font-bold">{formatCurrency(subtotal)}</span>
             </div>
             {taxableSubtotal < subtotal && (
               <div className="flex justify-between text-gray-500 text-xs">
                 <span>Taxable Amount</span>
-                <span className="font-medium">{`\u20B9${taxableSubtotal.toFixed(2)}`}</span>
+                <span className="font-medium">{formatCurrency(taxableSubtotal)}</span>
               </div>
             )}
             {applyServiceCharge && (
               <div className="flex justify-between text-gray-600 text-xs">
                 <span>{`Service Charge (${(SERVICE_CHARGE_RATE * 100).toFixed(1)}%)`}</span>
-                <span className="font-semibold">{`\u20B9${serviceCharge.toFixed(2)}`}</span>
+                <span className="font-semibold">{formatCurrency(serviceCharge)}</span>
               </div>
             )}
             <div className="flex justify-between text-gray-600 text-xs">
               <span>{`CGST (${(CGST_RATE * 100).toFixed(1)}%)`}</span>
-              <span className="font-semibold">{`\u20B9${cgst.toFixed(2)}`}</span>
+              <span className="font-semibold">{formatCurrency(cgst)}</span>
             </div>
             <div className="flex justify-between text-gray-600 text-xs">
               <span>{`SGST (${(SGST_RATE * 100).toFixed(1)}%)`}</span>
-              <span className="font-semibold">{`\u20B9${sgst.toFixed(2)}`}</span>
+              <span className="font-semibold">{formatCurrency(sgst)}</span>
             </div>
             {enabledCustomCharges.map(c => {
               const excluded = (c as any).excluded_categories || [];
@@ -176,13 +177,13 @@ export function PaymentModal({ orders, onComplete, onCancel, orderType, billingS
               return (
                 <div key={c.id} className="flex justify-between text-gray-600 text-xs">
                   <span>{`${c.name} (${c.percent}%)`}</span>
-                  <span className="font-semibold">{`\u20B9${(applicableTotal * c.percent / 100).toFixed(2)}`}</span>
+                  <span className="font-semibold">{formatCurrency(applicableTotal * c.percent / 100)}</span>
                 </div>
               );
             })}
             <div className="flex justify-between items-center pt-2 border-t-2 border-orange-300">
               <span className="text-gray-900 font-bold text-base">Total Amount</span>
-              <span className="text-orange-600 font-bold text-xl">{`\u20B9${total.toFixed(2)}`}</span>
+              <span className="text-orange-600 font-bold text-xl">{formatCurrency(total)}</span>
             </div>
         </div>
         </div>
@@ -248,7 +249,7 @@ export function PaymentModal({ orders, onComplete, onCancel, orderType, billingS
                   min={total}
                   value={cashReceived}
                   onChange={(e) => setCashReceived(e.target.value)}
-                  placeholder={`Minimum ₹${total.toFixed(2)}`}
+                  placeholder={`Minimum ${formatCurrency(total)}`}
                   className="w-full px-3 py-2.5 border-2 border-green-400 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 text-lg font-bold bg-white shadow-sm transition-all transform focus:scale-[1.02]"
                   disabled={processing}
                   autoFocus
@@ -257,7 +258,7 @@ export function PaymentModal({ orders, onComplete, onCancel, orderType, billingS
               {cashReceived && parseFloat(cashReceived) > total && (
                 <div className="bg-white border-2 border-green-400 rounded-lg p-3 shadow-md animate-scale-in">
                   <p className="text-green-900 text-sm">
-                    💵 Change to return: <span className="font-bold text-lg text-green-600">₹{(parseFloat(cashReceived) - total).toFixed(2)}</span>
+                    💵 Change to return: <span className="font-bold text-lg text-green-600">{formatCurrency(parseFloat(cashReceived) - total)}</span>
                   </p>
                 </div>
               )}
@@ -274,7 +275,7 @@ export function PaymentModal({ orders, onComplete, onCancel, orderType, billingS
               <div className="bg-white border-2 border-blue-300 rounded-lg p-6 text-center">
                 <CreditCard className="w-12 h-12 text-blue-500 mx-auto mb-3" />
                 <p className="text-blue-900 font-bold text-sm">Card Payment</p>
-                <p className="text-blue-600 text-xs mt-1">Amount: <span className="font-bold text-lg">₹{total.toFixed(2)}</span></p>
+                <p className="text-blue-600 text-xs mt-1">Amount: <span className="font-bold text-lg">{formatCurrency(total)}</span></p>
                 <p className="text-gray-500 text-xs mt-2">Please use the card terminal to process payment</p>
               </div>
             </div>
@@ -332,7 +333,7 @@ export function PaymentModal({ orders, onComplete, onCancel, orderType, billingS
                   </svg>
                 </div>
                 <p className="text-purple-900 font-bold text-sm">Scan to Pay</p>
-                <p className="text-purple-600 text-xs mt-1">Amount: <span className="font-bold text-lg">₹{total.toFixed(2)}</span></p>
+                <p className="text-purple-600 text-xs mt-1">Amount: <span className="font-bold text-lg">{formatCurrency(total)}</span></p>
                 <div className="flex justify-center gap-3 mt-3">
                   <span className="px-2 py-1 bg-purple-100 border border-purple-300 rounded-lg text-[10px] font-semibold text-purple-900">Google Pay</span>
                   <span className="px-2 py-1 bg-purple-100 border border-purple-300 rounded-lg text-[10px] font-semibold text-purple-900">PhonePe</span>

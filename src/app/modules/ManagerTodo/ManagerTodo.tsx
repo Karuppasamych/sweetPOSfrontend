@@ -4,9 +4,10 @@ import { managerTodoApi, ManagerTodoItem, ConsolidatedTodoItem } from '../utils/
 import { MoveStockDialog } from '../../components/MoveStockDialog';
 import { ClipboardCheck, Calendar, ArrowRightLeft, Package, CheckCircle2, Trash2, RotateCcw, Eye, List, Pencil, Check, X } from 'lucide-react';
 import { toast } from 'sonner';
+import { toDateInputValue } from '../../utils/date';
 
 export default function ManagerTodo() {
-  const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
+  const [date, setDate] = useState(toDateInputValue());
   const [items, setItems] = useState<ManagerTodoItem[]>([]);
   const [consolidated, setConsolidated] = useState<ConsolidatedTodoItem[]>([]);
   const [loading, setLoading] = useState(true);

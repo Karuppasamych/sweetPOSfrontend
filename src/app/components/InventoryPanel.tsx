@@ -5,6 +5,8 @@ import { AgGridDataTable } from './AgGridDataTable';
 import { purchaseListApi } from '../modules/utils/purchaseListApi';
 import { ColDef } from 'ag-grid-community';
 import { toast } from 'sonner';
+import { convertQuantity } from '../utils/units';
+import { toDateInputValue } from '../utils/date';
 
 interface InventoryPanelProps {
   selectedDishes: { dish: Dish; servings: number }[];
@@ -36,20 +38,7 @@ export const InventoryPanel: React.FC<InventoryPanelProps> = ({ selectedDishes, 
         const inventoryItem = inventory.find(inv => String(inv.id) === String(req.ingredientId));
 
         if (inventoryItem) {
-          let convertedRequired = totalRequired;
-          const reqUnit = (req.unit || '').toLowerCase();
-          const invUnit = inventoryItem.unit.toLowerCase();
-
-          if (reqUnit === 'g' && invUnit === 'kg') convertedRequired = totalRequired / 1000;
-          else if (reqUnit === 'kg' && invUnit === 'g') convertedRequired = totalRequired * 1000;
-          else if (reqUnit === 'oz' && invUnit === 'g') convertedRequired = totalRequired * 28.3495;
-          else if (reqUnit === 'g' && invUnit === 'oz') convertedRequired = totalRequired / 28.3495;
-          else if (reqUnit === 'lb' && invUnit === 'kg') convertedRequired = totalRequired * 0.453592;
-          else if (reqUnit === 'kg' && invUnit === 'lb') convertedRequired = totalRequired / 0.453592;
-          else if (reqUnit === 'ml' && invUnit === 'l') convertedRequired = totalRequired / 1000;
-          else if (reqUnit === 'l' && invUnit === 'ml') convertedRequired = totalRequired * 1000;
-          else if (reqUnit === 'cup' && invUnit === 'ml') convertedRequired = totalRequired * 236.588;
-          else if (reqUnit === 'ml' && invUnit === 'cup') convertedRequired = totalRequired / 236.588;
+          const convertedRequired = convertQuantity(totalRequired, req.unit, inventoryItem.unit);
 
           const current = requirements.get(String(inventoryItem.id)) || 0;
           requirements.set(String(inventoryItem.id), current + convertedRequired);
@@ -107,7 +96,7 @@ export const InventoryPanel: React.FC<InventoryPanelProps> = ({ selectedDishes, 
       return;
     }
     setAdding(true);
-    const today = new Date().toISOString().split('T')[0];
+    const today = toDateInputValue();
     let success = 0;
     for (const item of items) {
       try {

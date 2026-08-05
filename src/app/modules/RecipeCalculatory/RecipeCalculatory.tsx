@@ -16,6 +16,7 @@ import { ConfirmCookModal } from '../../components/ConfirmCookModal';
 
 import { toast } from 'sonner';
 import { ChefHat, Trash2 } from 'lucide-react';
+import { toDateInputValue } from '../../utils/date';
 
 
 export default function RecipeCalculatory() {
@@ -26,7 +27,7 @@ export default function RecipeCalculatory() {
   const [selectedDishes, setSelectedDishes] = useState<{ dish: Dish; servings: number }[]>([]);
   const [activeDishId, setActiveDishId] = useState<string | null>(null);
   const [confirmedMenus, setConfirmedMenus] = useState<ConfirmedMenu[]>([]);
-  const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
+  const [selectedDate, setSelectedDate] = useState(toDateInputValue());
   const [showConfirmCookModal, setShowConfirmCookModal] = useState(false);
   const [deleteQueueConfirm, setDeleteQueueConfirm] = useState<{ menuId: string; dishName: string } | null>(null);
   
