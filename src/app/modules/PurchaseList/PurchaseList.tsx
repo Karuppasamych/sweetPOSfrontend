@@ -6,6 +6,7 @@ import { ColDef } from 'ag-grid-community';
 import { Trash2, ShoppingCart, Calendar, Filter, CheckCircle2, Tag, Printer, Plus, Search, Check, X, Pencil } from 'lucide-react';
 import { toast } from 'sonner';
 import { inventoryApi } from '../utils/inventoryApi';
+import { escapeHtml } from '../../utils/html';
 
 interface PurchaseItem {
   id: number;
@@ -135,7 +136,7 @@ export default function PurchaseList() {
       <body>
         <div class="header">
           <h1>sweetPOS</h1>
-          <p>Purchase List — ${dateStr}</p>
+          <p>Purchase List — ${escapeHtml(dateStr)}</p>
           <p style="margin-top:4px;">${printItems.length} item(s)</p>
         </div>
         <table>
@@ -153,10 +154,10 @@ export default function PurchaseList() {
             ${printItems.map((item, idx) => `
               <tr>
                 <td class="bold">${idx + 1}</td>
-                <td class="bold">${item.item_name}</td>
-                <td>${item.category || 'Uncategorized'}</td>
-                <td class="text-right bold">${parseFloat(String(item.quantity)).toFixed(2)} ${item.unit}</td>
-                <td class="text-right">${parseFloat(String(item.in_stock)).toFixed(2)} ${item.unit}</td>
+                <td class="bold">${escapeHtml(item.item_name)}</td>
+                <td>${escapeHtml(item.category || 'Uncategorized')}</td>
+                <td class="text-right bold">${parseFloat(String(item.quantity)).toFixed(2)} ${escapeHtml(item.unit)}</td>
+                <td class="text-right">${parseFloat(String(item.in_stock)).toFixed(2)} ${escapeHtml(item.unit)}</td>
                 <td class="text-center"><span class="${item.status === 'purchased' ? 'status-purchased' : 'status-pending'}">${item.status === 'purchased' ? 'Purchased' : 'Pending'}</span></td>
               </tr>
             `).join('')}

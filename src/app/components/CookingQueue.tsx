@@ -3,6 +3,7 @@ import { Dish } from '../modules/RecipeCalculatory/mockData';
 import { ClipboardList, ChefHat, Calendar, Printer, Edit3, Coffee, Sun, Sunset, Moon, Sparkles, Trash2, ChevronDown } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 import { apiClient } from '../modules/utils/apiClient';
+import { escapeHtml } from '../utils/html';
 
 export interface ConfirmedMenu {
   id: string;
@@ -114,7 +115,7 @@ export const CookingQueue: React.FC<CookingQueueProps> = ({ confirmedMenus, onEd
       const totalServings = dishes.reduce((acc, d) => acc + d.servings, 0);
       mealSections += `
         <div class="meal-section">
-          <h3>${meal.label} <span class="meal-total">(${totalServings} servings)</span></h3>
+          <h3>${escapeHtml(meal.label)} <span class="meal-total">(${totalServings} servings)</span></h3>
           <table>
             <thead><tr><th>#</th><th>Dish Name</th><th>Cuisine</th><th class="text-right">Servings</th><th class="text-right">Sold</th><th class="text-right">Remaining</th></tr></thead>
             <tbody>
@@ -123,8 +124,8 @@ export const CookingQueue: React.FC<CookingQueueProps> = ({ confirmedMenus, onEd
                 const remaining = Math.max(0, servings - sold);
                 return `<tr>
                   <td>${idx + 1}</td>
-                  <td class="bold">${dish.name}</td>
-                  <td>${dish.cuisine || '-'}</td>
+                  <td class="bold">${escapeHtml(dish.name)}</td>
+                  <td>${escapeHtml(dish.cuisine || '-')}</td>
                   <td class="text-right">${servings}</td>
                   <td class="text-right">${sold}</td>
                   <td class="text-right bold ${remaining === 0 ? 'text-red' : ''}">${remaining}</td>
@@ -142,7 +143,7 @@ export const CookingQueue: React.FC<CookingQueueProps> = ({ confirmedMenus, onEd
     const html = `
       <html>
       <head>
-        <title>Production Queue - ${dateStr}</title>
+        <title>Production Queue - ${escapeHtml(dateStr)}</title>
         <style>
           * { margin: 0; padding: 0; box-sizing: border-box; }
           body { font-family: 'Segoe UI', Arial, sans-serif; padding: 30px; color: #1a1a1a; }
@@ -168,7 +169,7 @@ export const CookingQueue: React.FC<CookingQueueProps> = ({ confirmedMenus, onEd
         <div class="header">
           <h1>Madurai Pandiyan Hotel</h1>
           <h2>Production Queue</h2>
-          <p>${dateStr} &bull; ${totalDishes} dishes &bull; ${totalServings} total servings</p>
+          <p>${escapeHtml(dateStr)} &bull; ${totalDishes} dishes &bull; ${totalServings} total servings</p>
         </div>
         ${mealSections}
         <div class="footer">

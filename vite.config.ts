@@ -22,14 +22,20 @@ export default defineConfig(({ mode }) => {
     )
   }
 
+  const isDev = mode === 'development'
+
   return {
     plugins,
+    esbuild: {
+      drop: isDev ? [] : ['console', 'debugger'],
+    },
     resolve: {
       alias: {
         '@': path.resolve(__dirname, './src'),
       },
     },
     build: {
+      sourcemap: false,
       rollupOptions: {
         output: {
           manualChunks: {

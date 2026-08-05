@@ -7,6 +7,7 @@ import { apiClient } from '../utils/apiClient';
 import { draftApi } from '../utils/draftApi';
 import { toast } from 'sonner';
 import { useAuth } from '../../contexts/AuthContext';
+import { escapeHtml } from '../../utils/html';
 
 interface BillingFormProps {
   onAddItems: (items: { name: string; price: number; quantity: number; code?: string; taxApplicable?: boolean; category?: string }[]) => void;
@@ -945,12 +946,12 @@ export function BillingForm({
                       win.document.write(`<html><head><title>KOT</title><style>body{font-family:monospace;padding:10px;font-size:12px}h3{text-align:center;margin:0}p{margin:4px 0}.item{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dotted #ccc}.header{text-align:center;border-bottom:2px dashed #000;padding-bottom:8px;margin-bottom:8px}.footer{border-top:2px dashed #000;padding-top:8px;margin-top:8px;text-align:center}</style></head><body>`);
                       win.document.write('<div class="header"><h3>KITCHEN ORDER TICKET</h3>');
                       win.document.write(`<p>${new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</p>`);
-                      if (orderType === 'dine-in' && tableNumber) win.document.write(`<p><strong>Table: ${tableNumber}</strong></p>`);
+                      if (orderType === 'dine-in' && tableNumber) win.document.write(`<p><strong>Table: ${escapeHtml(tableNumber)}</strong></p>`);
                       if (orderType === 'parcel') win.document.write('<p><strong>PARCEL</strong></p>');
-                      if (numberOfPersons) win.document.write(`<p>Persons: ${numberOfPersons}</p>`);
+                      if (numberOfPersons) win.document.write(`<p>Persons: ${escapeHtml(numberOfPersons)}</p>`);
                       win.document.write('</div>');
                       kotItems.forEach((item, idx) => {
-                        win.document.write(`<div class="item"><span>${idx + 1}. ${item.name}</span><strong>x${item.quantity}</strong></div>`);
+                        win.document.write(`<div class="item"><span>${idx + 1}. ${escapeHtml(item.name)}</span><strong>x${escapeHtml(item.quantity)}</strong></div>`);
                       });
                       win.document.write(`<div class="footer"><p>Total Items: ${kotItems.reduce((sum, i) => sum + i.quantity, 0)}</p></div>`);
                       win.document.write('</body></html>');

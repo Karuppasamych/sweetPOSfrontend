@@ -67,7 +67,12 @@ export function AddItemDialog({
   };
 
   const getFallbackCode = () => {
-    const storedUser = typeof window !== 'undefined' ? JSON.parse(localStorage.getItem('user') || 'null') : null;
+    let storedUser: any = null;
+    if (typeof window !== 'undefined') {
+      try {
+        storedUser = JSON.parse(localStorage.getItem('user') || 'null');
+      } catch { /* ignore malformed stored user */ }
+    }
     const tenantName = (user as any)?.tenant_name || storedUser?.tenant_name || user?.name || user?.username || 'tenant';
     const prefixBase = String(tenantName)
       .trim()

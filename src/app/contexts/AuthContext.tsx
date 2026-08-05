@@ -31,13 +31,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const storedUser = localStorage.getItem('user');
     const storedToken = localStorage.getItem('token');
     if (storedUser && storedToken) {
-      const parsedUser = JSON.parse(storedUser);
-      const normalizedUser = {
-        ...parsedUser,
-        tenant_name: parsedUser?.tenant_name || null,
-      };
-      setUser(normalizedUser);
-      setTenantId(normalizedUser?.tenant_id ?? null);
+      try {
+        const parsedUser = JSON.parse(storedUser);
+        const normalizedUser = {
+          ...parsedUser,
+          tenant_name: parsedUser?.tenant_name || null,
+        };
+        setUser(normalizedUser);
+        setTenantId(normalizedUser?.tenant_id ?? null);
+      } catch {
+        localStorage.removeItem('user');
+        localStorage.removeItem('token');
+        localStorage.removeItem('refresh_token');
+      }
     }
     setIsLoading(false);
   }, []);
