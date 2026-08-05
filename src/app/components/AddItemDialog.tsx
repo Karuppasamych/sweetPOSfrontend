@@ -5,6 +5,7 @@ import { inventoryApi } from '../modules/utils/inventoryApi';
 import { inventoryCategoryApi, InventoryCategory } from '../modules/utils/inventoryCategoryApi';
 import { useAuth } from '../contexts/AuthContext';
 import { toast } from 'sonner';
+import { getStoredUser } from '../utils/authStorage';
 
 interface AddItemDialogProps {
   isOpen: boolean;
@@ -67,7 +68,7 @@ export function AddItemDialog({
   };
 
   const getFallbackCode = () => {
-    const storedUser = typeof window !== 'undefined' ? JSON.parse(localStorage.getItem('user') || 'null') : null;
+    const storedUser = getStoredUser<{ tenant_name?: string }>();
     const tenantName = (user as any)?.tenant_name || storedUser?.tenant_name || user?.name || user?.username || 'tenant';
     const prefixBase = String(tenantName)
       .trim()

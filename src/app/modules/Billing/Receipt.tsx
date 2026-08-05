@@ -1,5 +1,6 @@
 import { CheckCircle, Printer, ArrowLeft } from 'lucide-react';
 import { OrderItem } from './BillingDashboard';
+import { formatCurrency } from '../../utils/currency';
 
 interface ReceiptProps {
   orders: OrderItem[];
@@ -105,8 +106,8 @@ export function Receipt({ orders, customerName, mobileNumber, orderType, tableNu
                     )}
                   </div>
                   <div className="col-span-2 text-center font-bold">{item.quantity}</div>
-                  <div className="col-span-2 text-right">{`\u20B9${item.price.toFixed(2)}`}</div>
-                  <div className="col-span-3 text-right font-bold">{`\u20B9${(item.price * item.quantity).toFixed(2)}`}</div>
+                  <div className="col-span-2 text-right">{formatCurrency(item.price)}</div>
+                  <div className="col-span-3 text-right font-bold">{formatCurrency(item.price * item.quantity)}</div>
                 </div>
               ))}
             </div>
@@ -115,27 +116,27 @@ export function Receipt({ orders, customerName, mobileNumber, orderType, tableNu
           <div className="space-y-2 mb-6 bg-slate-50 p-4 rounded-lg">
             <div className="flex justify-between text-slate-700">
               <span>Subtotal</span>
-              <span className="font-bold">{`\u20B9${subtotal.toFixed(2)}`}</span>
+              <span className="font-bold">{formatCurrency(subtotal)}</span>
             </div>
             {taxableSubtotal < subtotal && (
               <div className="flex justify-between text-slate-500 text-sm">
                 <span>Taxable Amount</span>
-                <span className="font-medium">{`\u20B9${taxableSubtotal.toFixed(2)}`}</span>
+                <span className="font-medium">{formatCurrency(taxableSubtotal)}</span>
               </div>
             )}
             {SERVICE_CHARGE_ENABLED && (
               <div className="flex justify-between text-slate-600">
                 <span>{`Service Charge @ ${(SERVICE_CHARGE_RATE * 100).toFixed(1)}%`}</span>
-                <span>{`\u20B9${serviceCharge.toFixed(2)}`}</span>
+                <span>{formatCurrency(serviceCharge)}</span>
               </div>
             )}
             <div className="flex justify-between text-slate-600">
               <span>{`CGST @ ${(CGST_RATE * 100).toFixed(1)}%`}</span>
-              <span>{`\u20B9${cgst.toFixed(2)}`}</span>
+              <span>{formatCurrency(cgst)}</span>
             </div>
             <div className="flex justify-between text-slate-600">
               <span>{`SGST @ ${(SGST_RATE * 100).toFixed(1)}%`}</span>
-              <span>{`\u20B9${sgst.toFixed(2)}`}</span>
+              <span>{formatCurrency(sgst)}</span>
             </div>
             {enabledCustomCharges.map(c => {
               const excluded = (c as any).excluded_categories || [];
@@ -143,23 +144,23 @@ export function Receipt({ orders, customerName, mobileNumber, orderType, tableNu
               return (
                 <div key={c.id} className="flex justify-between text-slate-600">
                   <span>{`${c.name} @ ${c.percent}%`}</span>
-                  <span>{`\u20B9${(applicableTotal * c.percent / 100).toFixed(2)}`}</span>
+                  <span>{formatCurrency(applicableTotal * c.percent / 100)}</span>
                 </div>
               );
             })}
             <div className="flex justify-between text-slate-900 pt-3 border-t-2 border-indigo-500 text-xl">
               <span className="font-bold">Grand Total</span>
-              <span className="font-bold text-indigo-600">{`\u20B9${total.toFixed(2)}`}</span>
+              <span className="font-bold text-indigo-600">{formatCurrency(total)}</span>
             </div>
             {paymentDetails.method === 'cash' && paymentDetails.amountPaid != null && paymentDetails.amountPaid > total && (
               <>
                 <div className="flex justify-between text-slate-700 pt-2 border-t">
                   <span>Cash Received</span>
-                  <span className="font-bold">{`\u20B9${paymentDetails.amountPaid.toFixed(2)}`}</span>
+                  <span className="font-bold">{formatCurrency(paymentDetails.amountPaid)}</span>
                 </div>
                 <div className="flex justify-between text-green-700">
                   <span className="font-bold">Change Returned</span>
-                  <span className="font-bold">{`\u20B9${(paymentDetails.amountPaid - total).toFixed(2)}`}</span>
+                  <span className="font-bold">{formatCurrency(paymentDetails.amountPaid - total)}</span>
                 </div>
               </>
             )}

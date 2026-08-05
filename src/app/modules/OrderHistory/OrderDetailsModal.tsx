@@ -1,5 +1,8 @@
 import { X, CreditCard, Calendar, User, UtensilsCrossed, Clock, Hash, Printer } from 'lucide-react';
 import { Order } from './OrderHistoryTable';
+import { formatCurrency } from '../../utils/currency';
+import { formatDate, formatDateTime, formatTime } from '../../utils/date';
+import { openPrintWindow } from '../../utils/print';
 
 interface OrderDetailsModalProps {
   order: Order | null;
@@ -19,16 +22,15 @@ export function OrderDetailsModal({ order, onClose }: OrderDetailsModalProps) {
   const sgst = subtotal * SGST_RATE;
 
   const handlePrintBill = () => {
-    const dateStr = new Date(order.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' });
-    const timeStr = new Date(order.date).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
+    const dateStr = formatDate(order.date, 'long');
+    const timeStr = formatTime(order.date);
 
-    const html = `
-      <html>
-      <head>
-        <title>Bill - ${order.billId}</title>
-        <style>
-          * { margin: 0; padding: 0; box-sizing: border-box; }
-          body { font-family: 'Segoe UI', Arial, sans-serif; padding: 20px; color: #1a1a1a; max-width: 400px; margin: 0 auto; }
+    openPrintWindow({
+      title: `Bill - ${order.billId}`,
+      width: 450,
+      height: 650,
+      styles: `
+          body { padding: 20px; max-width: 400px; margin: 0 auto; }
           .header { text-align: center; border-bottom: 2px dashed #333; padding-bottom: 12px; margin-bottom: 12px; }
           .header h1 { font-size: 18px; font-weight: 700; }
           .header p { font-size: 11px; color: #555; margin-top: 2px; }
@@ -44,9 +46,8 @@ export function OrderDetailsModal({ order, onClose }: OrderDetailsModalProps) {
           .totals .grand { font-size: 16px; font-weight: 700; border-top: 2px solid #333; padding-top: 8px; margin-top: 6px; }
           .footer { text-align: center; margin-top: 16px; border-top: 2px dashed #333; padding-top: 10px; font-size: 10px; color: #777; }
           @media print { body { padding: 10px; } }
-        </style>
-      </head>
-      <body>
+      `,
+      body: `
         <div class="header">
           <h1>sweetPOS</h1>
           <p>Tax Invoice / Bill of Supply</p>
@@ -68,33 +69,25 @@ export function OrderDetailsModal({ order, onClose }: OrderDetailsModalProps) {
                 <td>${idx + 1}</td>
                 <td>${item.name}</td>
                 <td>${item.quantity}</td>
-                <td>\u20b9${item.price.toFixed(2)}</td>
-                <td>\u20b9${(item.quantity * item.price).toFixed(2)}</td>
+                <td>${formatCurrency(item.price)}</td>
+                <td>${formatCurrency(item.quantity * item.price)}</td>
               </tr>
             `).join('')}
           </tbody>
         </table>
         <div class="totals">
-          <div><span>Subtotal</span><span>\u20b9${subtotal.toFixed(2)}</span></div>
-          <div><span>Service Charge (5%)</span><span>\u20b9${serviceCharge.toFixed(2)}</span></div>
-          <div><span>CGST (2.5%)</span><span>\u20b9${cgst.toFixed(2)}</span></div>
-          <div><span>SGST (2.5%)</span><span>\u20b9${sgst.toFixed(2)}</span></div>
-          <div class="grand"><span>Grand Total</span><span>\u20b9${order.totalAmount.toFixed(2)}</span></div>
+          <div><span>Subtotal</span><span>${formatCurrency(subtotal)}</span></div>
+          <div><span>Service Charge (5%)</span><span>${formatCurrency(serviceCharge)}</span></div>
+          <div><span>CGST (2.5%)</span><span>${formatCurrency(cgst)}</span></div>
+          <div><span>SGST (2.5%)</span><span>${formatCurrency(sgst)}</span></div>
+          <div class="grand"><span>Grand Total</span><span>${formatCurrency(order.totalAmount)}</span></div>
         </div>
         <div class="footer">
           <p>Thank you for dining with us!</p>
-          <p style="margin-top:4px;">Printed: ${new Date().toLocaleString('en-IN')}</p>
+          <p style="margin-top:4px;">Printed: ${formatDateTime()}</p>
         </div>
-        <script>window.onload = function() { window.print(); window.onafterprint = function() { window.close(); }; }</script>
-      </body>
-      </html>
-    `;
-
-    const win = window.open('', '_blank', 'width=450,height=650');
-    if (win) {
-      win.document.write(html);
-      win.document.close();
-    }
+      `,
+    });
   };
 
   const getStatusColor = (status: Order['orderStatus']) => {
@@ -151,11 +144,7 @@ export function OrderDetailsModal({ order, onClose }: OrderDetailsModalProps) {
                 <p className="text-sm font-semibold text-blue-700">Date</p>
               </div>
               <p className="font-bold text-gray-900 text-sm">
-                {new Date(order.date).toLocaleDateString('en-IN', {
-                  day: '2-digit',
-                  month: 'long',
-                  year: 'numeric',
-                })}
+                {formatDate(order.date, 'long')}
               </p>
             </div>
 
@@ -167,11 +156,7 @@ export function OrderDetailsModal({ order, onClose }: OrderDetailsModalProps) {
                 <p className="text-sm font-semibold text-purple-700">Time</p>
               </div>
               <p className="font-bold text-gray-900 text-sm">
-                {new Date(order.date).toLocaleTimeString('en-IN', {
-                  hour: '2-digit',
-                  minute: '2-digit',
-                  hour12: true,
-                })}
+                {formatTime(order.date)}
               </p>
             </div>
 
@@ -264,10 +249,10 @@ export function OrderDetailsModal({ order, onClose }: OrderDetailsModalProps) {
                         </span>
                       </td>
                       <td className="px-6 py-4 text-right text-sm font-semibold text-gray-600">
-                        ₹{item.price.toFixed(2)}
+                        {formatCurrency(item.price)}
                       </td>
                       <td className="px-6 py-4 text-right text-sm font-bold text-gray-900">
-                        ₹{(item.quantity * item.price).toFixed(2)}
+                        {formatCurrency(item.quantity * item.price)}
                       </td>
                     </tr>
                   ))}
@@ -279,7 +264,7 @@ export function OrderDetailsModal({ order, onClose }: OrderDetailsModalProps) {
                     </td>
                     <td className="px-6 py-5 text-right">
                       <span className="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-orange-600 to-amber-600">
-                        ₹{order.totalAmount.toFixed(2)}
+                        {formatCurrency(order.totalAmount)}
                       </span>
                     </td>
                   </tr>

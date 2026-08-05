@@ -1,6 +1,7 @@
 import { ColDef } from 'ag-grid-community';
 import { Pencil, Trash2, AlertTriangle } from 'lucide-react';
 import { InventoryItem } from '../types';
+import { formatCurrency } from '../utils/currency';
 
 export const createInventoryColumnDefs = (
   onEdit: (item: InventoryItem) => void,
@@ -73,14 +74,14 @@ export const createInventoryColumnDefs = (
 
   const PriceCellRenderer = (params: any) => {
     const price = typeof params.value === 'string' ? parseFloat(params.value) : params.value;
-    return <span className="text-gray-900 font-medium">₹{(price || 0).toFixed(2)}</span>;
+    return <span className="text-gray-900 font-medium">{formatCurrency(price || 0)}</span>;
   };
 
   const TotalValueCellRenderer = (params: any) => {
     const quantity = typeof params.data.quantity_available === 'string' ? parseFloat(params.data.quantity_available) : params.data.quantity_available;
     const price = typeof params.data.price === 'string' ? parseFloat(params.data.price) : params.data.price;
     const total = (quantity || 0) * (price || 0);
-    return <span className="text-green-600 font-bold">₹{total.toFixed(2)}</span>;
+    return <span className="text-green-600 font-bold">{formatCurrency(total)}</span>;
   };
 
   const ProductCodeCellRenderer = (params: any) => {

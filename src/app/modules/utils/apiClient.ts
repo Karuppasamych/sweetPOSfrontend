@@ -1,3 +1,10 @@
+import {
+  getStoredRefreshToken,
+  getStoredToken,
+  setStoredRefreshToken,
+  setStoredToken,
+} from '../../utils/authStorage';
+
 // Use environment variable or fallback to relative path
 const API_BASE_URL = ((import.meta as any).env?.VITE_API_URL) || '/api';
 
@@ -20,7 +27,7 @@ class ApiClient {
   }
 
   private async refreshAccessToken(): Promise<boolean> {
-    const refreshToken = localStorage.getItem('refresh_token');
+    const refreshToken = getStoredRefreshToken();
     if (!refreshToken) return false;
 
     try {
@@ -36,9 +43,9 @@ class ApiClient {
       const data = await response.json();
       if (!data || !data.token) return false;
 
-      localStorage.setItem('token', data.token);
+      setStoredToken(data.token);
       if (data.refresh_token) {
-        localStorage.setItem('refresh_token', data.refresh_token);
+        setStoredRefreshToken(data.refresh_token);
       }
       return true;
     } catch {
@@ -53,7 +60,7 @@ class ApiClient {
   ): Promise<ApiResponse<T>> {
     try {
       const url = `${this.baseURL}${endpoint}`;
-      const token = localStorage.getItem('token');
+      const token = getStoredToken();
       const config: RequestInit = {
         headers: {
           'Content-Type': 'application/json',

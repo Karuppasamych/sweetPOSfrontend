@@ -5,6 +5,7 @@ import { Settings, Save, Percent, RefreshCw, Shield, LayoutDashboard, Package, C
 import { inventoryCategoryApi, InventoryCategory } from '../utils/inventoryCategoryApi';
 import { toast } from 'sonner';
 import { useAuth } from '../../contexts/AuthContext';
+import { formatCurrency } from '../../utils/currency';
 
 const hideSpinnerStyle = `
   input[type=number].no-spinner::-webkit-outer-spin-button,
@@ -482,18 +483,18 @@ export default function Admin() {
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between text-gray-600"><span>Subtotal</span><span className="font-bold">₹1,000.00</span></div>
                   {serviceChargeEnabled && (
-                    <div className="flex justify-between text-gray-600"><span>Service Charge ({settings.service_charge_percent}%)</span><span className="font-medium">₹{previewServiceCharge.toFixed(2)}</span></div>
+                    <div className="flex justify-between text-gray-600"><span>Service Charge ({settings.service_charge_percent}%)</span><span className="font-medium">{formatCurrency(previewServiceCharge)}</span></div>
                   )}
-                  <div className="flex justify-between text-gray-600"><span>CGST ({settings.cgst_percent}%)</span><span className="font-medium">₹{previewCgst.toFixed(2)}</span></div>
-                  <div className="flex justify-between text-gray-600"><span>SGST ({settings.sgst_percent}%)</span><span className="font-medium">₹{previewSgst.toFixed(2)}</span></div>
+                  <div className="flex justify-between text-gray-600"><span>CGST ({settings.cgst_percent}%)</span><span className="font-medium">{formatCurrency(previewCgst)}</span></div>
+                  <div className="flex justify-between text-gray-600"><span>SGST ({settings.sgst_percent}%)</span><span className="font-medium">{formatCurrency(previewSgst)}</span></div>
                   {customCharges.filter(c => c.enabled).map(c => (
                     <div key={c.id} className="flex justify-between text-gray-600">
                       <span>{c.name} ({c.percent}%)</span>
-                      <span className="font-medium">₹{(previewSubtotal * c.percent / 100).toFixed(2)}</span>
+                      <span className="font-medium">{formatCurrency(previewSubtotal * c.percent / 100)}</span>
                     </div>
                   ))}
                   <div className="flex justify-between text-gray-900 pt-2 border-t-2 border-gray-300 font-bold">
-                    <span>Total</span><span>₹{previewTotal.toFixed(2)}</span>
+                    <span>Total</span><span>{formatCurrency(previewTotal)}</span>
                   </div>
                 </div>
               </div>

@@ -6,6 +6,7 @@ import { DndProvider, useDrag, useDrop } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { recipeApi } from '../modules/utils/recipeApi';
 import { inventoryApi } from '../modules/utils/inventoryApi';
+import { convertQuantity } from '../utils/units';
 
 
 interface RecipeModalProps {
@@ -161,31 +162,8 @@ export function RecipeModal({ recipe, inventory, onClose, onUpdate, cuisines }: 
         const item = freshInventory.find(i => i.name.toLowerCase() === oldIng.name.toLowerCase());
         if (item && item.id) {
           const inventoryUnit = item.unit.toLowerCase();
-          let convertedQty = recipeQty;
-          
-          // Weight conversions
-          if (recipeUnit === 'g' && inventoryUnit === 'kg') convertedQty = recipeQty / 1000;
-          else if (recipeUnit === 'kg' && inventoryUnit === 'g') convertedQty = recipeQty * 1000;
-          else if (recipeUnit === 'oz' && inventoryUnit === 'g') convertedQty = recipeQty * 28.3495;
-          else if (recipeUnit === 'g' && inventoryUnit === 'oz') convertedQty = recipeQty / 28.3495;
-          else if (recipeUnit === 'lb' && inventoryUnit === 'kg') convertedQty = recipeQty * 0.453592;
-          else if (recipeUnit === 'kg' && inventoryUnit === 'lb') convertedQty = recipeQty / 0.453592;
-          else if (recipeUnit === 'lb' && inventoryUnit === 'g') convertedQty = recipeQty * 453.592;
-          else if (recipeUnit === 'g' && inventoryUnit === 'lb') convertedQty = recipeQty / 453.592;
-          else if (recipeUnit === 'oz' && inventoryUnit === 'lb') convertedQty = recipeQty / 16;
-          else if (recipeUnit === 'lb' && inventoryUnit === 'oz') convertedQty = recipeQty * 16;
-          // Volume conversions
-          else if (recipeUnit === 'ml' && inventoryUnit === 'l') convertedQty = recipeQty / 1000;
-          else if (recipeUnit === 'l' && inventoryUnit === 'ml') convertedQty = recipeQty * 1000;
-          else if (recipeUnit === 'cup' && inventoryUnit === 'ml') convertedQty = recipeQty * 236.588;
-          else if (recipeUnit === 'ml' && inventoryUnit === 'cup') convertedQty = recipeQty / 236.588;
-          else if (recipeUnit === 'tbsp' && inventoryUnit === 'ml') convertedQty = recipeQty * 14.7868;
-          else if (recipeUnit === 'ml' && inventoryUnit === 'tbsp') convertedQty = recipeQty / 14.7868;
-          else if (recipeUnit === 'tsp' && inventoryUnit === 'ml') convertedQty = recipeQty * 4.92892;
-          else if (recipeUnit === 'ml' && inventoryUnit === 'tsp') convertedQty = recipeQty / 4.92892;
-          else if (recipeUnit === 'cup' && inventoryUnit === 'l') convertedQty = recipeQty * 0.236588;
-          else if (recipeUnit === 'l' && inventoryUnit === 'cup') convertedQty = recipeQty / 0.236588;
-          
+          const convertedQty = convertQuantity(recipeQty, recipeUnit, inventoryUnit);
+
           const currentQty = parseFloat(item.quantity_available as any) || 0;
           const newQty = currentQty + convertedQty;
           
@@ -216,31 +194,8 @@ export function RecipeModal({ recipe, inventory, onClose, onUpdate, cuisines }: 
         const item = updatedInventory.find(i => i.name.toLowerCase() === newIng.name.toLowerCase());
         if (item && item.id) {
           const inventoryUnit = item.unit.toLowerCase();
-          let convertedQty = recipeQty;
-          
-          // Weight conversions
-          if (recipeUnit === 'g' && inventoryUnit === 'kg') convertedQty = recipeQty / 1000;
-          else if (recipeUnit === 'kg' && inventoryUnit === 'g') convertedQty = recipeQty * 1000;
-          else if (recipeUnit === 'oz' && inventoryUnit === 'g') convertedQty = recipeQty * 28.3495;
-          else if (recipeUnit === 'g' && inventoryUnit === 'oz') convertedQty = recipeQty / 28.3495;
-          else if (recipeUnit === 'lb' && inventoryUnit === 'kg') convertedQty = recipeQty * 0.453592;
-          else if (recipeUnit === 'kg' && inventoryUnit === 'lb') convertedQty = recipeQty / 0.453592;
-          else if (recipeUnit === 'lb' && inventoryUnit === 'g') convertedQty = recipeQty * 453.592;
-          else if (recipeUnit === 'g' && inventoryUnit === 'lb') convertedQty = recipeQty / 453.592;
-          else if (recipeUnit === 'oz' && inventoryUnit === 'lb') convertedQty = recipeQty / 16;
-          else if (recipeUnit === 'lb' && inventoryUnit === 'oz') convertedQty = recipeQty * 16;
-          // Volume conversions
-          else if (recipeUnit === 'ml' && inventoryUnit === 'l') convertedQty = recipeQty / 1000;
-          else if (recipeUnit === 'l' && inventoryUnit === 'ml') convertedQty = recipeQty * 1000;
-          else if (recipeUnit === 'cup' && inventoryUnit === 'ml') convertedQty = recipeQty * 236.588;
-          else if (recipeUnit === 'ml' && inventoryUnit === 'cup') convertedQty = recipeQty / 236.588;
-          else if (recipeUnit === 'tbsp' && inventoryUnit === 'ml') convertedQty = recipeQty * 14.7868;
-          else if (recipeUnit === 'ml' && inventoryUnit === 'tbsp') convertedQty = recipeQty / 14.7868;
-          else if (recipeUnit === 'tsp' && inventoryUnit === 'ml') convertedQty = recipeQty * 4.92892;
-          else if (recipeUnit === 'ml' && inventoryUnit === 'tsp') convertedQty = recipeQty / 4.92892;
-          else if (recipeUnit === 'cup' && inventoryUnit === 'l') convertedQty = recipeQty * 0.236588;
-          else if (recipeUnit === 'l' && inventoryUnit === 'cup') convertedQty = recipeQty / 0.236588;
-          
+          const convertedQty = convertQuantity(recipeQty, recipeUnit, inventoryUnit);
+
           const currentQty = parseFloat(item.quantity_available as any) || 0;
           const newQty = Math.max(0, currentQty - convertedQty);
           

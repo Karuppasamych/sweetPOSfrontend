@@ -6,6 +6,9 @@ import { createOrderHistoryColumnDefs } from '../../components/OrderHistoryColum
 import { DateRangePicker } from './DateRangePicker';
 import { OrderDetailsModal } from './OrderDetailsModal';
 import { CommonHeader } from '@/app/components/CommonHeader';
+import { formatCurrency } from '../../utils/currency';
+import { formatDate, formatTime, toDateInputValue } from '../../utils/date';
+import { downloadCsv } from '../../utils/export';
 
 export interface OrderItem {
   id: string;
@@ -175,24 +178,17 @@ export default function OrderHistory() {
     const csvData = filteredOrders.map(order => [
       order.orderId,
       order.billId,
-      new Date(order.date).toLocaleDateString('en-IN'),
-      new Date(order.date).toLocaleTimeString('en-IN'),
+      formatDate(order.date),
+      formatTime(order.date),
       order.orderType,
       order.items.map(item => `${item.name} (${item.quantity})`).join('; '),
       order.items.reduce((sum, item) => sum + item.quantity, 0),
-      `₹${order.totalAmount.toFixed(2)}`,
+      formatCurrency(order.totalAmount),
       order.paymentMode,
       order.orderStatus
     ]);
 
-    const csv = [headers, ...csvData].map(row => row.join(',')).join('\n');
-    const blob = new Blob([csv], { type: 'text/csv' });
-    const url = window.URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `order-history-${new Date().toISOString().split('T')[0]}.csv`;
-    a.click();
-    window.URL.revokeObjectURL(url);
+    downloadCsv([headers, ...csvData], `order-history-${toDateInputValue()}.csv`);
   };
 
   const handleRefresh = () => {
@@ -439,7 +435,7 @@ export default function OrderHistory() {
                   )}
                   {(startDate || endDate) && (
                     <span className="inline-flex items-center gap-1 px-3 py-1 bg-purple-50 text-purple-700 rounded-full text-xs font-medium border border-purple-200">
-                      Date: {startDate?.toLocaleDateString('en-IN')} - {endDate?.toLocaleDateString('en-IN')}
+                      Date: {startDate && formatDate(startDate)} - {endDate && formatDate(endDate)}
                       <button onClick={() => { setStartDate(null); setEndDate(null); }} className="hover:bg-purple-100 rounded-full p-0.5">
                         <X className="w-3 h-3" />
                       </button>

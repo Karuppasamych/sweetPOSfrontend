@@ -9,7 +9,7 @@ import { AgGridDataTable } from '../../components/AgGridDataTable';
 import { createInventoryColumnDefs } from '../../components/InventoryColumnDefs';
 import { AddItemDialog } from '../../components/AddItemDialog';
 import { DeleteConfirmDialog } from '../../components/DeleteConfirmDialog';
-import * as XLSX from 'xlsx';
+import { exportRowsToExcel, readExcelRows } from '../../utils/export';
 
 export default function InventoryStock() {
   const dispatch = useAppDispatch();
@@ -85,10 +85,7 @@ export default function InventoryStock() {
   });
 
   const handleExport = () => {
-    const worksheet = XLSX.utils.json_to_sheet(inventory);
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, 'Inventory');
-    XLSX.writeFile(workbook, 'inventory.xlsx');
+    exportRowsToExcel(inventory, { fileName: 'inventory.xlsx', sheetName: 'Inventory' });
   };
 
   const handleDownloadTemplate = () => {
@@ -102,63 +99,53 @@ export default function InventoryStock() {
       minimum_stock: 0
     }];
     
-    const worksheet = XLSX.utils.json_to_sheet(templateData);
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, 'Inventory Template');
-    XLSX.writeFile(workbook, 'inventory_template.xlsx');
+    exportRowsToExcel(templateData, { fileName: 'inventory_template.xlsx', sheetName: 'Inventory Template' });
   };
 
   const handleImport = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
-      const reader = new FileReader();
-      reader.onload = async (e) => {
-        try {
-          const data = new Uint8Array(e.target?.result as ArrayBuffer);
-          const workbook = XLSX.read(data, { type: 'array' });
-          const worksheet = workbook.Sheets[workbook.SheetNames[0]];
-          const jsonData = XLSX.utils.sheet_to_json(worksheet);
-          
-          let successCount = 0;
-          let errorCount = 0;
-          
-          for (const row of jsonData) {
-            const item = row as any;
-            if (item.product_code && item.name) {
-              const existingItem = inventory.find(i => i.product_code === item.product_code);
-              
-              const itemData = {
-                product_code: item.product_code,
-                name: item.name,
-                category: item.category || 'Other',
-                quantity_available: Number(item.quantity_available) || 0,
-                unit: item.unit || 'kg',
-                price: Number(item.price) || 0,
-                minimum_stock: Number(item.minimum_stock) || 0
-              };
-              
-              try {
-                if (existingItem) {
-                  await dispatch(updateInventoryItem({ id: existingItem.id, data: { ...itemData, id: existingItem.id } })).unwrap();
-                  successCount++;
-                } else {
-                  await dispatch(addInventoryItem(itemData)).unwrap();
-                  successCount++;
-                }
-              } catch (error) {
-                errorCount++;
+      try {
+        const rows = await readExcelRows(file);
+
+        let successCount = 0;
+        let errorCount = 0;
+
+        for (const row of rows) {
+          const item = row as any;
+          if (item.product_code && item.name) {
+            const existingItem = inventory.find(i => i.product_code === item.product_code);
+
+            const itemData = {
+              product_code: item.product_code,
+              name: item.name,
+              category: item.category || 'Other',
+              quantity_available: Number(item.quantity_available) || 0,
+              unit: item.unit || 'kg',
+              price: Number(item.price) || 0,
+              minimum_stock: Number(item.minimum_stock) || 0
+            };
+
+            try {
+              if (existingItem) {
+                await dispatch(updateInventoryItem({ id: existingItem.id, data: { ...itemData, id: existingItem.id } })).unwrap();
+                successCount++;
+              } else {
+                await dispatch(addInventoryItem(itemData)).unwrap();
+                successCount++;
               }
+            } catch (error) {
+              errorCount++;
             }
           }
-          
-          setSuccessMessage(`Import completed: ${successCount} items processed, ${errorCount} errors`);
-          setTimeout(() => setSuccessMessage(null), 5000);
-        } catch (error) {
-          setSuccessMessage('Failed to import file. Please check the format.');
-          setTimeout(() => setSuccessMessage(null), 3000);
         }
-      };
-      reader.readAsArrayBuffer(file);
+
+        setSuccessMessage(`Import completed: ${successCount} items processed, ${errorCount} errors`);
+        setTimeout(() => setSuccessMessage(null), 5000);
+      } catch (error) {
+        setSuccessMessage('Failed to import file. Please check the format.');
+        setTimeout(() => setSuccessMessage(null), 3000);
+      }
     }
     // Reset file input
     event.target.value = '';

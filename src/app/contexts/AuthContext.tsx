@@ -1,5 +1,13 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { apiClient } from '../modules/utils/apiClient';
+import {
+  clearStoredAuth,
+  getStoredToken,
+  getStoredUser,
+  setStoredRefreshToken,
+  setStoredToken,
+  setStoredUser,
+} from '../utils/authStorage';
 
 interface User {
   id: string;
@@ -28,13 +36,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const storedUser = localStorage.getItem('user');
-    const storedToken = localStorage.getItem('token');
+    const storedUser = getStoredUser<User>();
+    const storedToken = getStoredToken();
     if (storedUser && storedToken) {
-      const parsedUser = JSON.parse(storedUser);
       const normalizedUser = {
-        ...parsedUser,
-        tenant_name: parsedUser?.tenant_name || null,
+        ...storedUser,
+        tenant_name: storedUser?.tenant_name || null,
       };
       setUser(normalizedUser);
       setTenantId(normalizedUser?.tenant_id ?? null);
@@ -54,10 +61,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         };
         setUser(userWithTenant);
         setTenantId(userWithTenant?.tenant_id ?? null);
-        localStorage.setItem('user', JSON.stringify(userWithTenant));
-        localStorage.setItem('token', response.data.token);
+        setStoredUser(userWithTenant);
+        setStoredToken(response.data.token);
         if ((response.data as any).refresh_token) {
-          localStorage.setItem('refresh_token', (response.data as any).refresh_token);
+          setStoredRefreshToken((response.data as any).refresh_token);
         }
         return true;
       }
@@ -71,9 +78,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = () => {
     setUser(null);
     setTenantId(null);
-    localStorage.removeItem('user');
-    localStorage.removeItem('token');
-    localStorage.removeItem('refresh_token');
+    clearStoredAuth();
   };
 
   return (

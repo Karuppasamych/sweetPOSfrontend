@@ -6,6 +6,9 @@ import { ColDef } from 'ag-grid-community';
 import { Trash2, ShoppingCart, Calendar, Filter, CheckCircle2, Tag, Printer, Plus, Search, Check, X, Pencil } from 'lucide-react';
 import { toast } from 'sonner';
 import { inventoryApi } from '../utils/inventoryApi';
+import { formatAmount } from '../../utils/currency';
+import { formatDate, formatDateTime, toDateInputValue } from '../../utils/date';
+import { openPrintWindow, PRINT_REPORT_STYLES } from '../../utils/print';
 
 interface PurchaseItem {
   id: number;
@@ -24,8 +27,8 @@ interface PurchaseItem {
 export default function PurchaseList() {
   const [items, setItems] = useState<PurchaseItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [filterDate, setFilterDate] = useState(new Date().toISOString().split('T')[0]);
-  const [appliedDate, setAppliedDate] = useState(new Date().toISOString().split('T')[0]);
+  const [filterDate, setFilterDate] = useState(toDateInputValue());
+  const [appliedDate, setAppliedDate] = useState(toDateInputValue());
   const [filterStatus, setFilterStatus] = useState('All');
   const [filterCategory, setFilterCategory] = useState('All');
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
@@ -103,36 +106,16 @@ export default function PurchaseList() {
       return;
     }
 
-    const dateStr = filterDate
-      ? new Date(filterDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' })
-      : new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' });
+    const dateStr = formatDate(filterDate || new Date(), 'long');
 
-    const totalQty = printItems.reduce((s, i) => s + parseFloat(String(i.quantity)), 0);
-
-    const html = `
-      <html>
-      <head>
-        <title>Purchase List</title>
-        <style>
-          * { margin: 0; padding: 0; box-sizing: border-box; }
-          body { font-family: 'Segoe UI', Arial, sans-serif; padding: 30px; color: #1a1a1a; }
-          .header { text-align: center; margin-bottom: 24px; border-bottom: 2px solid #e5e7eb; padding-bottom: 16px; }
-          .header h1 { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
-          .header p { font-size: 13px; color: #6b7280; }
-          table { width: 100%; border-collapse: collapse; margin-top: 12px; }
-          th { background: #f3f4f6; padding: 10px 12px; text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: #374151; border-bottom: 2px solid #d1d5db; }
-          td { padding: 9px 12px; border-bottom: 1px solid #e5e7eb; font-size: 13px; }
-          tr:nth-child(even) { background: #f9fafb; }
-          .text-right { text-align: right; }
-          .text-center { text-align: center; }
-          .bold { font-weight: 700; }
-          .status-pending { color: #b45309; background: #fef3c7; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; }
-          .status-purchased { color: #15803d; background: #dcfce7; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; }
-          .footer { margin-top: 20px; padding-top: 12px; border-top: 2px solid #e5e7eb; display: flex; justify-content: space-between; font-size: 12px; color: #6b7280; }
-          @media print { body { padding: 15px; } }
-        </style>
-      </head>
-      <body>
+    openPrintWindow({
+      title: 'Purchase List',
+      styles: `
+        ${PRINT_REPORT_STYLES}
+        .status-pending { color: #b45309; background: #fef3c7; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; }
+        .status-purchased { color: #15803d; background: #dcfce7; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; }
+      `,
+      body: `
         <div class="header">
           <h1>sweetPOS</h1>
           <p>Purchase List — ${dateStr}</p>
@@ -155,8 +138,8 @@ export default function PurchaseList() {
                 <td class="bold">${idx + 1}</td>
                 <td class="bold">${item.item_name}</td>
                 <td>${item.category || 'Uncategorized'}</td>
-                <td class="text-right bold">${parseFloat(String(item.quantity)).toFixed(2)} ${item.unit}</td>
-                <td class="text-right">${parseFloat(String(item.in_stock)).toFixed(2)} ${item.unit}</td>
+                <td class="text-right bold">${formatAmount(item.quantity)} ${item.unit}</td>
+                <td class="text-right">${formatAmount(item.in_stock)} ${item.unit}</td>
                 <td class="text-center"><span class="${item.status === 'purchased' ? 'status-purchased' : 'status-pending'}">${item.status === 'purchased' ? 'Purchased' : 'Pending'}</span></td>
               </tr>
             `).join('')}
@@ -164,18 +147,10 @@ export default function PurchaseList() {
         </table>
         <div class="footer">
           <span>Total Items: ${printItems.length}</span>
-          <span>Printed: ${new Date().toLocaleString('en-IN')}</span>
+          <span>Printed: ${formatDateTime()}</span>
         </div>
-        <script>window.onload = function() { window.print(); window.onafterprint = function() { window.close(); }; }</script>
-      </body>
-      </html>
-    `;
-
-    const printWindow = window.open('', '_blank', 'width=800,height=600');
-    if (printWindow) {
-      printWindow.document.write(html);
-      printWindow.document.close();
-    }
+      `,
+    });
   };
 
   const filteredInventoryItems = useMemo(() => {
@@ -207,7 +182,7 @@ export default function PurchaseList() {
         item_name: newItemName.trim(),
         quantity: parseFloat(newItemQty),
         unit: newItemUnit,
-        date: appliedDate || new Date().toISOString().split('T')[0],
+        date: appliedDate || toDateInputValue(),
       });
       if ((response as any).success !== false) {
         toast.success(`"${newItemName.trim()}" added to purchase list`);

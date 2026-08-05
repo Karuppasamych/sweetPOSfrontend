@@ -1,6 +1,8 @@
 import { ColDef } from 'ag-grid-community';
 import { Eye, Printer, UtensilsCrossed, ShoppingBag, CreditCard, Smartphone, Banknote } from 'lucide-react';
 import { Order } from './OrderHistory';
+import { formatCurrency } from '../utils/currency';
+import { formatDate, formatTime } from '../utils/date';
 
 export const createOrderHistoryColumnDefs = (
   onViewOrder: (order: Order) => void,
@@ -28,10 +30,10 @@ export const createOrderHistoryColumnDefs = (
     return (
       <div className="leading-tight">
         <div className="text-sm text-gray-900 font-medium">
-          {date.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
+          {formatDate(date, 'medium')}
         </div>
         <div className="text-xs text-gray-500">
-          {date.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true })}
+          {formatTime(date)}
         </div>
       </div>
     );
@@ -83,7 +85,7 @@ export const createOrderHistoryColumnDefs = (
     const amount = typeof params.value === 'string' ? parseFloat(params.value) : params.value;
     return (
       <span className="text-base font-bold text-gray-900">
-        ₹{(amount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+        {formatCurrency(amount, { grouped: true })}
       </span>
     );
   };

@@ -11,6 +11,7 @@ import { adminApi } from '../utils/adminApi';
 import { toast } from 'sonner';
 import { X } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
+import { formatCurrency } from '../../utils/currency';
 
 export interface MenuItem {
   id: string;
@@ -595,7 +596,7 @@ export function BillingDashboard() {
                     {clubPrompt.orders.map((item, idx) => (
                       <div key={idx} className="flex justify-between text-xs text-gray-600 py-0.5">
                         <span>{item.name} ×{item.quantity}</span>
-                        <span className="font-medium">₹{(item.price * item.quantity).toFixed(2)}</span>
+                        <span className="font-medium">{formatCurrency(item.price * item.quantity)}</span>
                       </div>
                     ))}
                   </div>

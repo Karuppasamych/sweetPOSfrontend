@@ -5,6 +5,7 @@ import { billingApi } from '../utils/billingApi';
 import { confirmedMenuApi } from '../utils/confirmedMenuApi';
 import { kitchenApi } from '../utils/kitchenApi';
 import { toast } from 'sonner';
+import { formatCurrency } from '../../utils/currency';
 
 interface OrderSummaryProps {
   orders: OrderItem[];
@@ -146,7 +147,7 @@ export function OrderSummary({
               <div key={item.id} className="flex items-start justify-between gap-3 p-4 bg-gradient-to-r from-orange-50 to-amber-50 rounded-lg border-2 border-orange-200 hover:shadow-md transition-shadow">
                 <div className="flex-1 min-w-0">
                   <p className="text-gray-900 truncate font-medium">{item.name}</p>
-                  <p className="text-orange-600 font-bold">₹{item.price.toFixed(2)}</p>
+                  <p className="text-orange-600 font-bold">{formatCurrency(item.price)}</p>
                   {item.taxApplicable === false && (
                     <span className="text-[10px] bg-gray-100 text-gray-500 px-1.5 py-0.5 rounded font-semibold border border-gray-200">No Tax</span>
                   )}
@@ -169,27 +170,27 @@ export function OrderSummary({
           <div className="border-t-2 border-orange-200 pt-4 space-y-3 bg-gradient-to-r from-orange-50 to-amber-50 p-4 rounded-lg">
             <div className="flex justify-between text-gray-700 text-lg">
               <span>Subtotal</span>
-              <span className="font-bold">{`\u20B9${subtotal.toFixed(2)}`}</span>
+              <span className="font-bold">{formatCurrency(subtotal)}</span>
             </div>
             {taxableSubtotal < subtotal && (
               <div className="flex justify-between text-gray-500 text-sm">
                 <span>Taxable Amount</span>
-                <span className="font-medium">{`\u20B9${taxableSubtotal.toFixed(2)}`}</span>
+                <span className="font-medium">{formatCurrency(taxableSubtotal)}</span>
               </div>
             )}
             {applyServiceCharge && (
               <div className="flex justify-between text-gray-600">
                 <span>{`Service Charge (${(SERVICE_CHARGE_RATE * 100).toFixed(1)}%)`}</span>
-                <span className="font-medium">{`\u20B9${serviceCharge.toFixed(2)}`}</span>
+                <span className="font-medium">{formatCurrency(serviceCharge)}</span>
               </div>
             )}
             <div className="flex justify-between text-gray-600">
               <span>{`CGST (${(CGST_RATE * 100).toFixed(1)}%)`}</span>
-              <span className="font-medium">{`\u20B9${cgst.toFixed(2)}`}</span>
+              <span className="font-medium">{formatCurrency(cgst)}</span>
             </div>
             <div className="flex justify-between text-gray-600">
               <span>{`SGST (${(SGST_RATE * 100).toFixed(1)}%)`}</span>
-              <span className="font-medium">{`\u20B9${sgst.toFixed(2)}`}</span>
+              <span className="font-medium">{formatCurrency(sgst)}</span>
             </div>
             {enabledCustomCharges.map(c => {
               const excluded = c.excluded_categories || [];
@@ -197,13 +198,13 @@ export function OrderSummary({
               return (
                 <div key={c.id} className="flex justify-between text-gray-600">
                   <span>{`${c.name} (${c.percent}%)`}</span>
-                  <span className="font-medium">{`\u20B9${(applicableTotal * c.percent / 100).toFixed(2)}`}</span>
+                  <span className="font-medium">{formatCurrency(applicableTotal * c.percent / 100)}</span>
                 </div>
               );
             })}
             <div className="flex justify-between text-gray-900 pt-3 border-t-2 border-orange-500 text-xl">
               <span className="font-bold">Total Amount</span>
-              <span className="font-bold text-orange-600">{`\u20B9${total.toFixed(2)}`}</span>
+              <span className="font-bold text-orange-600">{formatCurrency(total)}</span>
             </div>
           </div>
 
@@ -259,7 +260,7 @@ export function OrderSummary({
                       +
                     </button>
                   </div>
-                  <p className="text-sm text-gray-500">₹{cancelConfirm.price.toFixed(2)} × {cancelQty} = <span className="font-bold text-orange-600">₹{(cancelConfirm.price * cancelQty).toFixed(2)}</span></p>
+                  <p className="text-sm text-gray-500">{formatCurrency(cancelConfirm.price)} × {cancelQty} = <span className="font-bold text-orange-600">{formatCurrency(cancelConfirm.price * cancelQty)}</span></p>
                 </div>
               </div>
               <div>

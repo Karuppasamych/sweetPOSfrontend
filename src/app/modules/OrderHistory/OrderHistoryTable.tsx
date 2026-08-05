@@ -1,5 +1,7 @@
 import { Eye, Printer, ChevronDown, ChevronUp, UtensilsCrossed, ShoppingBag, CreditCard, Smartphone, Banknote, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
+import { formatCurrency } from '../../utils/currency';
+import { formatDate, formatTime } from '../../utils/date';
 
 export interface OrderItem {
   id: string;
@@ -176,18 +178,10 @@ export function OrderHistoryTable({ orders, onViewOrder, onPrintOrder }: OrderHi
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap">
                   <div className="text-sm text-gray-900 font-medium">
-                    {new Date(order.date).toLocaleDateString('en-IN', {
-                      day: '2-digit',
-                      month: 'short',
-                      year: 'numeric',
-                    })}
+                    {formatDate(order.date, 'medium')}
                   </div>
                   <div className="text-xs text-gray-500">
-                    {new Date(order.date).toLocaleTimeString('en-IN', {
-                      hour: '2-digit',
-                      minute: '2-digit',
-                      hour12: true,
-                    })}
+                    {formatTime(order.date)}
                   </div>
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap">
@@ -237,7 +231,7 @@ export function OrderHistoryTable({ orders, onViewOrder, onPrintOrder }: OrderHi
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-right">
                   <div className="text-base font-bold text-gray-900">
-                    ₹{order.totalAmount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    {formatCurrency(order.totalAmount, { grouped: true })}
                   </div>
                 </td>
                 <td className="px-6 py-4 text-center">

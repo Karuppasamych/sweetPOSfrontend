@@ -5,6 +5,8 @@ import { useAuth } from '../contexts/AuthContext';
 import backgroundImage from '../../assets/pandianHotel.jpeg';
 import logoWhite from '../../assets/MPH_Logo_White.png'
 import { Navigation } from './Navigation';
+import { formatCurrency } from '../utils/currency';
+import { formatMonthName } from '../utils/date';
 
 interface CommonHeaderProps {
   successMessage?: string | null;
@@ -123,7 +125,7 @@ export function CommonHeader({ successMessage, showStats = false, statsComponent
                   )}
                 </div>
                 <p className="text-4xl font-bold">
-                  {showTotalRevenue ? `₹${orderHistoryStatsData.totalRevenue.toLocaleString('en-IN')}` : '₹ ••••••'}
+                  {showTotalRevenue ? formatCurrency(orderHistoryStatsData.totalRevenue, { grouped: true }) : '₹ ••••••'}
                 </p>
                 <div className="mt-3 flex items-center gap-2 text-orange-100 text-sm">
                   <TrendingUp className="w-4 h-4" />
@@ -144,11 +146,11 @@ export function CommonHeader({ successMessage, showStats = false, statsComponent
                   )}
                 </div>
                 <p className="text-4xl font-bold">
-                  {showMonthlyRevenue ? `₹${orderHistoryStatsData.monthlyRevenue.toLocaleString('en-IN')}` : '₹ ••••••'}
+                  {showMonthlyRevenue ? formatCurrency(orderHistoryStatsData.monthlyRevenue, { grouped: true }) : '₹ ••••••'}
                 </p>
                 <div className="mt-3 flex items-center gap-2 text-purple-100 text-sm">
                   <TrendingUp className="w-4 h-4" />
-                  <span>{new Date().toLocaleString('en-IN', { month: 'long' })}</span>
+                  <span>{formatMonthName()}</span>
                 </div>
               </div>
             </div>
